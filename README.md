@@ -2,7 +2,7 @@
 
 RazerMon is a native, read-only macOS menu bar battery monitor for compatible wireless Razer mice and keyboards. It shows battery percentages for supported devices connected through a HyperSpeed or other 2.4 GHz USB receiver without requiring Razer Synapse.
 
-Current version: **0.3.2**
+Current version: **0.3.3**
 
 ## Install with Homebrew
 
@@ -14,7 +14,7 @@ brew install --cask ab4317/tap/razermon
 
 Homebrew installs `RazerMon.app` directly into `/Applications`.
 
-You can also download `RazerMon-0.3.2-arm64.dmg` from the [latest release](https://github.com/ab4317/RazerMon/releases/latest), open it, and drag RazerMon into Applications.
+You can also download `RazerMon-0.3.3-arm64.dmg` from the [latest release](https://github.com/ab4317/RazerMon/releases/latest), open it, and drag RazerMon into Applications.
 
 ### First launch
 

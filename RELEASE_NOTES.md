@@ -1,6 +1,6 @@
-# RazerMon 0.3.2
+# RazerMon 0.3.3
 
-RazerMon 0.3.2 makes device detection more reliable, adds a diagnostics report for troubleshooting, and ships the release app with the App Sandbox enabled.
+RazerMon 0.3.3 fixes devices that were listed by USB ID instead of by name, such as the Razer Pro Type Ultra.
 
 ## Installation
 
@@ -10,19 +10,15 @@ Install the prebuilt app with Homebrew:
 brew install --cask ab4317/tap/razermon
 ```
 
-Alternatively, download `RazerMon-0.3.2-arm64.dmg`, open it, and drag RazerMon into Applications.
+Alternatively, download `RazerMon-0.3.3-arm64.dmg`, open it, and drag RazerMon into Applications.
 
 After updating, grant Input Monitoring permission again: RazerMon is ad-hoc signed, so its signature changes with each release and macOS treats the update as a new app.
 
 ## What's New
 
-- The release app is now signed with its App Sandbox entitlements and the hardened runtime. Earlier releases were documented as sandboxed but shipped without the entitlements.
-- A connected device whose battery cannot be read now stays in the menu as "Unavailable" instead of disappearing.
-- Battery and serial requests check the device's reply status and retry when the receiver is not ready, which previously could show a wrong value or hide the device.
-- Added **Copy Diagnostics** to the menu. It copies a plain-text report of the Razer HID interfaces and their raw replies for pasting into a GitHub issue. Serial numbers are not included.
-- Added the Razer Pro Type Ultra 2.4 GHz dongle (1532:027B) as an unverified device.
-- Removed the Razer Orochi V2 Bluetooth entry (1532:0095). Over Bluetooth, macOS does not expose the HID feature report the battery query needs, so its battery can never be read. The Orochi V2 remains supported through its USB receiver (1532:0094).
-- Documented that only 2.4 GHz USB receiver connections are supported, and how to verify the app's sandbox entitlements.
+- A device is no longer listed as "Device (1532:…)" when its receiver has an unused pairing slot. Receivers report every slot they have, and RazerMon counted the empty ones as devices, which kept it from naming the connected one. This affected the Razer Pro Type Ultra.
+- A device that is paired with a receiver but switched off or connected elsewhere is no longer used when naming the devices that are connected.
+- The Razer Pro Type Ultra's battery level over its 2.4 GHz dongle (1532:027B) has been confirmed by a user.
 
 ## Requirements
 
