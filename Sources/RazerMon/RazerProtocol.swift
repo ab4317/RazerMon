@@ -164,13 +164,23 @@ enum RazerCommands {
         guard response.matches(request) else { throw ProtocolError.staleResponse }
         let count = Int(response.bytes[8])
         guard count > 0 else { return [] }
-        var productIDs: [UInt16] = []
+        // Each slot is [link state, product ID high, product ID low]. A
+        // receiver reports every slot it has, so an unpaired one shows up as
+        // product ID 0xFFFF (or 0) and must not be counted as a device.
+        var connected: [UInt16] = []
+        var paired: [UInt16] = []
         for index in 0..<count {
-            let offset = 10 + index * 3
-            guard offset + 1 < 88 else { break }
-            productIDs.append(UInt16(response.bytes[offset]) << 8 | UInt16(response.bytes[offset + 1]))
+            let offset = 9 + index * 3
+            guard offset + 2 < 88 else { break }
+            let productID = UInt16(response.bytes[offset + 1]) << 8 | UInt16(response.bytes[offset + 2])
+            guard productID != 0xFFFF, productID != 0 else { continue }
+            paired.append(productID)
+            if response.bytes[offset] != 0 { connected.append(productID) }
         }
-        return productIDs
+        // Only connected devices answer the serial and battery requests, so
+        // they are the ones to name. Fall back to every paired slot for a
+        // receiver that does not report the link state.
+        return connected.isEmpty ? paired : connected
     }
 }
 

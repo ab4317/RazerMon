@@ -57,6 +57,41 @@ final class RazerProtocolTests: XCTestCase {
         XCTAssertEqual(try RazerCommands.parseProductIDs(from: response, request: request), [0x00B7, 0x0290])
     }
 
+    private func pairedProductIDs(slots: [(linkState: UInt8, productID: UInt16)]) throws -> [UInt16] {
+        let request = RazerCommands.pairedProducts()
+        var bytes = request.bytes
+        bytes[8] = UInt8(slots.count)
+        for (index, slot) in slots.enumerated() {
+            bytes[9 + index * 3] = slot.linkState
+            bytes[10 + index * 3] = UInt8(slot.productID >> 8)
+            bytes[11 + index * 3] = UInt8(slot.productID & 0xFF)
+        }
+        bytes[88] = RazerReport.checksum(bytes)
+        return try RazerCommands.parseProductIDs(from: RazerReport(validating: bytes), request: request)
+    }
+
+    func testPairedProductParsingSkipsEmptyAndDisconnectedSlots() throws {
+        // Empty slots are reported as 0xFFFF (or 0), in any position.
+        XCTAssertEqual(try pairedProductIDs(slots: [(0, 0xFFFF), (1, 0x0277)]), [0x0277])
+        XCTAssertEqual(try pairedProductIDs(slots: [(1, 0x0277), (0, 0x0000)]), [0x0277])
+        // A paired device that is switched off does not answer, so it is not named.
+        XCTAssertEqual(try pairedProductIDs(slots: [(0, 0x00B7), (1, 0x0277)]), [0x0277])
+        // Without any link state, every paired slot is kept.
+        XCTAssertEqual(try pairedProductIDs(slots: [(0, 0x00B7), (0, 0x0290)]), [0x00B7, 0x0290])
+        XCTAssertEqual(try pairedProductIDs(slots: [(0, 0xFFFF), (0, 0xFFFF)]), [])
+    }
+
+    func testProTypeUltraIsNamedWhenItsReceiverHasAnEmptySlot() throws {
+        let receiver = try XCTUnwrap(DeviceCatalog.bundled.product(for: 0x027B))
+        // The paired ID is not a catalog entry: the wired ID from OpenRazer PR #2888.
+        let productIDs = try pairedProductIDs(slots: [(0, 0xFFFF), (1, 0x0277)])
+        let product = RazerMonitor.productFallback(
+            for: try XCTUnwrap(productIDs.first), receiver: receiver, pairedCount: productIDs.count
+        )
+        XCTAssertEqual(RazerProducts.displayName(from: product.name), "Pro Type Ultra (Wireless)")
+        XCTAssertEqual(product.kind, .keyboard)
+    }
+
     func testProductNamesOnlyDropRedundantVendorPrefix() {
         XCTAssertEqual(RazerProducts.name(for: 0x00B7), "DeathAdder V3 Pro (Wireless)")
         XCTAssertEqual(RazerProducts.name(for: 0x0290), "DeathStalker V2 Pro (Wireless)")
